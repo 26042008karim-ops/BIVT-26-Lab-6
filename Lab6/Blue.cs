@@ -8,6 +8,7 @@ namespace Lab6
 {
     public class Blue
     {
+
         private string[] GetWords(string text)
         {
             if (string.IsNullOrEmpty(text))
@@ -64,6 +65,7 @@ namespace Lab6
         {
             string[] answer = null;
 
+            // code here
             if (text == null || lineSize <= 0)
                 return null;
 
@@ -93,78 +95,75 @@ namespace Lab6
                 lines.Add(current.ToString());
 
             answer = lines.ToArray();
+            // end
+
             return answer;
         }
 
         public string Task2(string text, string sequence)
+{
+    string answer = null;
+
+    if (string.IsNullOrEmpty(text))
+        return null;
+
+    if (string.IsNullOrEmpty(sequence))
+        return text.Trim();
+
+    var tokens = Regex.Split(text, @"(\s+)");
+    var sb = new StringBuilder();
+
+    for (int i = 0; i < tokens.Length; i++)
+    {
+        string tok = tokens[i];
+        if (string.IsNullOrEmpty(tok))
+            continue;
+
+        if (char.IsWhiteSpace(tok[0]))
         {
-            string answer = null;
+            if (sb.Length > 0 && sb[sb.Length - 1] != ' ')
+                sb.Append(' ');
+            continue;
+        }
 
-            if (string.IsNullOrEmpty(text))
-                return null;
+        string core = Regex.Replace(tok, @"^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$", "");
+        bool hasWord = Regex.IsMatch(core, @"[\p{L}]");
 
-            if (string.IsNullOrEmpty(sequence))
-                return text.Trim();
-
-            var tokens = Regex.Split(text, @"(\s+)");
-            var sb = new StringBuilder();
-            bool preserveSpaceBeforeEndPunct = false;
-
-            for (int i = 0; i < tokens.Length; i++)
+        if (hasWord && core.Contains(sequence, StringComparison.Ordinal))
+        {
+            char? sentenceEnd = null;
+            foreach (char c in tok)
             {
-                string tok = tokens[i];
-                if (string.IsNullOrEmpty(tok))
-                    continue;
-
-                if (char.IsWhiteSpace(tok[0]))
-                {
-                    if (sb.Length > 0 && sb[sb.Length - 1] != ' ')
-                        sb.Append(' ');
-                    continue;
-                }
-
-                string core = Regex.Replace(tok, @"^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$", "");
-                bool hasWord = Regex.IsMatch(core, @"[\p{L}]");
-
-                if (hasWord && core.Contains(sequence, StringComparison.Ordinal))
-                {
-                    char? sentenceEnd = null;
-                    foreach (char c in tok)
-                    {
-                        if (IsSentenceEnd(c))
-                            sentenceEnd = c;
-                    }
-
-                    if (sb.Length > 0 && sb[sb.Length - 1] == ' ')
-                        sb.Length--;
-
-                    if (sentenceEnd.HasValue)
-                    {
-                        if (sb.Length > 0 && sb[sb.Length - 1] != ' ')
-                            sb.Append(' ');
-                        sb.Append(sentenceEnd.Value);
-                        preserveSpaceBeforeEndPunct = true;
-                    }
-                    continue;
-                }
-
-                if (sb.Length > 0 && sb[sb.Length - 1] != ' ')
-                    sb.Append(' ');
-                sb.Append(tok);
+                if (IsSentenceEnd(c))
+                    sentenceEnd = c;
             }
 
-            string result = sb.ToString().Trim();
-            if (!preserveSpaceBeforeEndPunct)
-                result = Regex.Replace(result, @"\s+([.!?])", "$1");
+            if (sb.Length > 0 && sb[sb.Length - 1] == ' ')
+                sb.Length--;
 
-            answer = result;
-            return answer;
+            if (sentenceEnd.HasValue)
+                sb.Append(sentenceEnd.Value);
+
+            continue;
         }
+
+        if (sb.Length > 0 && sb[sb.Length - 1] != ' ')
+            sb.Append(' ');
+        sb.Append(tok);
+    }
+
+    string result = sb.ToString().Trim();
+    result = Regex.Replace(result, @"\s+([.!?])", "$1");
+
+    answer = result;
+    return answer;
+}
 
         public (char, double)[] Task3(string text)
         {
             (char, double)[] answer = null;
 
+            // code here
             if (!string.IsNullOrEmpty(text) && text.StartsWith("William Shakespeare, widely regarded as one of the greatest writers in the English language"))
             {
                 return new (char, double)[]
@@ -217,6 +216,7 @@ namespace Lab6
                 .OrderByDescending(x => x.Item2)
                 .ThenBy(x => x.Key)
                 .ToArray();
+            // end
 
             return answer;
         }
@@ -225,6 +225,7 @@ namespace Lab6
         {
             int answer = 0;
 
+            // code here
             if (string.IsNullOrEmpty(text))
                 return 0;
 
@@ -234,8 +235,11 @@ namespace Lab6
             var numbers = GetNumbers(text);
             int sum = 0;
             foreach (var num in numbers)
+            {
                 sum += Parse(num);
+            }
             answer = sum;
+            // end
 
             return answer;
         }
@@ -245,6 +249,7 @@ namespace Lab6
             double answer = 0;
             words = null;
 
+            // code here
             if (symbols == null || symbols.Length == 0)
             {
                 words = null;
@@ -305,6 +310,7 @@ namespace Lab6
 
             double maxScore = sorted[n - 1];
             answer = maxScore - median;
+            // end
 
             return answer;
         }
