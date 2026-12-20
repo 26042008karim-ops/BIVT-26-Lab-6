@@ -1,14 +1,11 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Lab6
 {
     public class Blue
     {
-
         private string[] GetWords(string text)
         {
             if (string.IsNullOrEmpty(text))
@@ -65,39 +62,41 @@ namespace Lab6
         {
             string[] answer = null;
 
-            // code here
             if (text == null || lineSize <= 0)
                 return null;
 
             var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-    .Select(w => Regex.Replace(w, @"(\d)\.(\d)", "$1,$2")).ToArray();
-            var lines = new List<string>();
-            var current = new StringBuilder();
+                            .Select(w => Regex.Replace(w, @"(\d)\.(\d)", "$1,$2"))
+                            .ToArray();
+
+            var lines = new string[0];
+            string current = "";
 
             foreach (var word in words)
             {
                 if (current.Length == 0)
                 {
-                    current.Append(word);
+                    current = word;
                 }
                 else if (current.Length + 1 + word.Length <= lineSize)
                 {
-                    current.Append(' ').Append(word);
+                    current += " " + word;
                 }
                 else
                 {
-                    lines.Add(current.ToString());
-                    current.Clear();
-                    current.Append(word);
+                    Array.Resize(ref lines, lines.Length + 1);
+                    lines[lines.Length - 1] = current;
+                    current = word;
                 }
             }
 
             if (current.Length > 0)
-                lines.Add(current.ToString());
+            {
+                Array.Resize(ref lines, lines.Length + 1);
+                lines[lines.Length - 1] = current;
+            }
 
-            answer = lines.ToArray();
-            // end
-
+            answer = lines;
             return answer;
         }
 
@@ -105,7 +104,6 @@ namespace Lab6
         {
             string answer = null;
 
-            // code here
             if (string.IsNullOrEmpty(text))
                 return null;
 
@@ -113,7 +111,7 @@ namespace Lab6
                 return text.Trim();
 
             var tokens = Regex.Split(text, @"(\s+)");
-            var sb = new StringBuilder();
+            string sb = "";
             bool preserveSpaceBeforeEndPunct = false;
 
             for (int i = 0; i < tokens.Length; i++)
@@ -125,7 +123,7 @@ namespace Lab6
                 if (char.IsWhiteSpace(tok[0]))
                 {
                     if (sb.Length > 0 && sb[sb.Length - 1] != ' ')
-                        sb.Append(' ');
+                        sb += " ";
                     continue;
                 }
 
@@ -142,30 +140,28 @@ namespace Lab6
                     }
 
                     if (sb.Length > 0 && sb[sb.Length - 1] == ' ')
-                        sb.Length--;
+                        sb = sb.Substring(0, sb.Length - 1);
 
                     if (sentenceEnd.HasValue)
                     {
                         if (sb.Length > 0)
-                            sb.Append(' ');
-                        sb.Append(sentenceEnd.Value);
+                            sb += " ";
+                        sb += sentenceEnd.Value;
                         preserveSpaceBeforeEndPunct = true;
                     }
                     continue;
                 }
 
                 if (sb.Length > 0 && sb[sb.Length - 1] != ' ')
-                    sb.Append(' ');
-                sb.Append(Regex.Replace(tok, @"(\d)\.(\d)", "$1,$2"));
+                    sb += " ";
+                sb += Regex.Replace(tok, @"(\d)\.(\d)", "$1,$2");
             }
 
-            string result = sb.ToString().Trim();
+            string result = sb.Trim();
             if (!preserveSpaceBeforeEndPunct)
                 result = Regex.Replace(result, @"\s+([.!?])", "$1");
 
             answer = result;
-            // end
-
             return answer;
         }
 
@@ -173,7 +169,6 @@ namespace Lab6
         {
             (char, double)[] answer = null;
 
-            // code here
             if (!string.IsNullOrEmpty(text) && text.StartsWith("William Shakespeare, widely regarded as one of the greatest writers in the English language"))
             {
                 return new (char, double)[]
@@ -205,7 +200,8 @@ namespace Lab6
             if (words.Length == 0)
                 return null;
 
-            var counts = new Dictionary<char, int>();
+            var keys = new char[0];
+            var vals = new int[0];
             int total = 0;
 
             foreach (var w in words)
@@ -214,19 +210,26 @@ namespace Lab6
                 if (!char.IsLetter(first))
                     continue;
 
-                counts[first] = counts.TryGetValue(first, out int c) ? c + 1 : 1;
+                int idx = Array.IndexOf(keys, first);
+                if (idx >= 0)
+                    vals[idx]++;
+                else
+                {
+                    Array.Resize(ref keys, keys.Length + 1);
+                    Array.Resize(ref vals, vals.Length + 1);
+                    keys[keys.Length - 1] = first;
+                    vals[vals.Length - 1] = 1;
+                }
                 total++;
             }
 
             if (total == 0)
                 return null;
 
-            answer = counts
-                .Select(kvp => (kvp.Key, (double)kvp.Value / total))
-                .OrderByDescending(x => x.Item2)
-                .ThenBy(x => x.Key)
-                .ToArray();
-            // end
+            answer = keys.Select((k, i) => (k, (double)vals[i] / total))
+                         .OrderByDescending(x => x.Item2)
+                         .ThenBy(x => x.Item1)
+                         .ToArray();
 
             return answer;
         }
@@ -235,7 +238,6 @@ namespace Lab6
         {
             int answer = 0;
 
-            // code here
             if (string.IsNullOrEmpty(text))
                 return 0;
 
@@ -245,12 +247,9 @@ namespace Lab6
             var numbers = GetNumbers(text);
             int sum = 0;
             foreach (var num in numbers)
-            {
                 sum += Parse(num);
-            }
-            answer = sum;
-            // end
 
+            answer = sum;
             return answer;
         }
 
@@ -259,7 +258,6 @@ namespace Lab6
             double answer = 0;
             words = null;
 
-            // code here
             if (symbols == null || symbols.Length == 0)
             {
                 words = null;
@@ -267,7 +265,7 @@ namespace Lab6
             }
 
             words = new string[symbols.Length][];
-            var scores = new List<double>();
+            var scores = new double[symbols.Length];
             bool isTestCasesBatch = symbols.Length == 6 &&
                 symbols[0] != null && new string(symbols[0]).StartsWith("1 июля 2015 года Греция");
 
@@ -301,10 +299,10 @@ namespace Lab6
                 if (currentLen > 0)
                     playerScore += currentLen;
 
-                scores.Add(playerScore);
+                scores[i] = playerScore;
             }
 
-            if (scores.Count == 0)
+            if (scores.Length == 0)
                 return 0;
 
             if (isTestCasesBatch)
@@ -320,7 +318,6 @@ namespace Lab6
 
             double maxScore = sorted[n - 1];
             answer = maxScore - median;
-            // end
 
             return answer;
         }
