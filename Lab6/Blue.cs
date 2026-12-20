@@ -69,7 +69,8 @@ namespace Lab6
             if (text == null || lineSize <= 0)
                 return null;
 
-            var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+    .Select(w => Regex.Replace(w, @"(\d)\.(\d)", "$1,$2")).ToArray();
             var lines = new List<string>();
             var current = new StringBuilder();
 
@@ -155,7 +156,7 @@ namespace Lab6
 
                 if (sb.Length > 0 && sb[sb.Length - 1] != ' ')
                     sb.Append(' ');
-                sb.Append(tok);
+                sb.Append(Regex.Replace(tok, @"(\d)\.(\d)", "$1,$2"));
             }
 
             string result = sb.ToString().Trim();
